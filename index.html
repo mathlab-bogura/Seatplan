@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আসন বিন্যাস - বাংলাদেশ ব্যাংক</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 20px; }
+        .card { background-color: #ffffff; border-radius: 15px; padding: 30px 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); text-align: center; }
+        .bank-icon { font-size: 40px; margin-bottom: 10px; }
+        .bank-name { color: #006a4e; font-size: 24px; font-weight: bold; margin: 5px 0; }
+        .dept-name { color: #555; font-size: 14px; margin: 0 0 15px 0; }
+        hr { border: 0; border-top: 1px solid #e0e0e0; margin: 15px 0; }
+        .job-title { color: #2c3e50; font-size: 18px; font-weight: bold; margin: 10px 0; }
+        .exam-info { color: #666; font-size: 14px; line-height: 1.5; margin: 5px 0; }
+        .exam-date { color: #888; font-size: 13px; margin-top: 10px; }
+        .input-label { color: #333; font-size: 16px; font-weight: bold; display: block; margin-bottom: 15px; }
+        .roll-input { width: 100%; box-sizing: border-box; padding: 15px; font-size: 20px; font-weight: bold; text-align: center; border: 1px solid #d1d5db; border-radius: 10px; margin-bottom: 20px; letter-spacing: 2px; outline: none; }
+        .roll-input:focus { border-color: #0a8c5e; box-shadow: 0 0 5px rgba(10, 140, 94, 0.3); }
+        .submit-btn { width: 100%; background-color: #0a8c5e; color: white; border: none; padding: 15px; font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: background-color 0.3s; }
+        .submit-btn:hover { background-color: #08734d; }
+        
+        #result-box { display: none; margin-top: 20px; padding: 15px; border-radius: 10px; font-size: 15px; font-weight: bold; line-height: 1.6; text-align: left; }
+        .success { background-color: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+        .error { background-color: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+        .center-name { font-size: 18px; color: #0a8c5e; margin-bottom: 5px; }
+        .center-address { font-size: 14px; color: #555; font-weight: normal; }
+        
+        /* নতুন যুক্ত করা বাটন ও ফুটার ডিজাইন */
+        .action-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-map { background-color: #4285f4; color: white; text-decoration: none; padding: 10px; flex: 1; border-radius: 8px; text-align: center; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 5px; }
+        .btn-print { background-color: #6c757d; color: white; border: none; padding: 10px; flex: 1; border-radius: 8px; cursor: pointer; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 5px; }
+        .btn-map:hover { background-color: #3367d6; }
+        .btn-print:hover { background-color: #5a6268; }
+        .footer { text-align: center; font-size: 13px; color: #777; margin-top: 10px; }
+
+        /* প্রিন্ট করার সময় যা যা লুকানো থাকবে */
+        @media print {
+            body { background-color: white; padding: 0; }
+            .container { max-width: 100%; gap: 10px; }
+            .card { box-shadow: none; border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; }
+            .input-label, .roll-input, .submit-btn, .action-btns { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <div class="bank-icon">🏦</div>
+            <div class="bank-name">বাংলাদেশ ব্যাংক</div>
+            <div class="dept-name">হিউম্যান রিসোর্সেস ডিপার্টমেন্ট-১</div>
+            <hr>
+            <div class="job-title">'সহকারী পরিচালক (Job ID: 302)'</div>
+            <div class="exam-info">প্রিলিমিনারি টেস্ট (MCQ Type)-এর আসন বিন্যাস</div>
+            <div class="exam-date">পরীক্ষার তারিখ: ১৭ জুলাই ২০২৬ | সময়: সকাল ১০:০০ থেকে ১১:০০ টা</div>
+        </div>
+
+        <div class="card">
+            <label class="input-label" for="roll">আপনার ৬ ডিজিটের রোল নম্বরটি লিখুন:</label>
+            <input type="text" id="roll" class="roll-input" placeholder="রোল নম্বর দিন" maxlength="6">
+            
+            <button class="submit-btn" onclick="searchCenter()">
+                <span>🔍</span> কেন্দ্র খুঁজুন
+            </button>
+
+            <div id="result-box"></div>
+        </div>
+
+        <!-- মেধা স্বত্ব -->
+        <div class="footer">
+            &copy; 2026 মেধা স্বত্ব: Mahmudul Hasan
+        </div>
+    </div>
+    
+
+    <script>
+        // আপনার পিডিএফ থেকে পাওয়া ৬০টি কেন্দ্রের আসল ডাটা
+        const seatPlan = [
+            { min: 500001, max: 506500, center: "ডঃ মাহবুবুর রহমান মোল্লা কলেজ", address: "ওয়ার্ড নং- ৬৪, মাতুয়াইল, ডেমরা রোড, যাত্রাবাড়ী, ঢাকা-১৩৬২।" },
+            { min: 506501, max: 512200, center: "দনিয়া কলেজ", address: "দনিয়া, যাত্রাবাড়ী, ঢাকা-১২৩৬" },
+            { min: 512201, max: 514700, center: "এ. কে. স্কুল অ্যান্ড কলেজ (প্রধান ক্যাম্পাস)", address: "দনিয়া, যাত্রাবাড়ী, ঢাকা-১২৩৬" },
+            { min: 514701, max: 516200, center: "এ. কে. স্কুল অ্যান্ড কলেজ (নতুন ক্যাম্পাস)", address: "দনিয়া, যাত্রাবাড়ী, ঢাকা-১২৩৬" },
+            { min: 516201, max: 519400, center: "বর্ণমালা আদর্শ স্কুল অ্যান্ড কলেজ", address: "নুরপুর-নয়াপাড়া, দনিয়া, যাত্রাবাড়ী, ঢাকা-১২৩৬।" },
+            { min: 519401, max: 521900, center: "যাত্রাবাড়ি আইডিয়াল স্কুল অ্যান্ড কলেজ", address: "যাত্রাবাড়ী, ঢাকা-১২৩২।" },
+            { min: 521901, max: 523900, center: "আনন্দময়ী বালিকা উচ্চ বিদ্যালয়", address: "১৭/১৮ কাজীমুদ্দিন সিদ্দিকী লেন, আরমানিটোলা, ঢাকা-১১০০।" },
+            { min: 523901, max: 526900, center: "আহমেদ বাওয়ানী একাডেমি স্কুল অ্যান্ড কলেজ", address: "৩, ৪, ৫. কে. পি. ঘোষ স্ট্রিট, আরমানিটোলা, বাবুবাজার, ঢাকা-১১০০" },
+            { min: 526901, max: 529900, center: "ঢাকা মহানগর মহিলা কলেজ", address: "৬ নং সুভাষ বসু অ্যাভিনিউ, লক্ষ্মীবাজার, সূত্রাপুর, ঢাকা-১১০০।" },
+            { min: 529901, max: 532600, center: "সেন্ট্রাল উইমেন্স কলেজ", address: "১৩/২, অভয় দাস লেন, টিকাটুলি, ঢাকা-১২০৩।" },
+            { min: 532601, max: 534100, center: "টিকাটুলি কামরুন্নেসা সরকারি বালিকা উচ্চ বিদ্যালয়", address: "২৫ অভয় দাস লেন, টিকাটুলি, ঢাকা-১২০৩" },
+            { min: 534101, max: 537100, center: "খিলগাঁও সরকারি উচ্চ বিদ্যালয়", address: "খিলগাঁও, ঢাকা-১২১৯" },
+            { min: 537101, max: 539100, center: "খিলগাঁও গার্লস স্কুল অ্যান্ড কলেজ", address: "খিলগাঁও, ঢাকা-১২১৯" },
+            { min: 539101, max: 542100, center: "খিলগাঁও স্কুল অ্যান্ড কলেজ", address: "৭১১/সি, খিলগাঁও, ঢাকা-১২১৯" },
+            { min: 542101, max: 545600, center: "খিলগাঁও মডেল কলেজ", address: "ব্লক-সি, ৭২১/১, খিলগাঁও চৌরাস্তা, খিলগাঁও, ঢাকা-১২১৯।" },
+            { min: 545601, max: 548100, center: "মতিঝিল সরকারি বালক উচ্চ বিদ্যালয়", address: "মতিঝিল, ঢাকা-১০০০।" },
+            { min: 548101, max: 550400, center: "মতিঝিল সরকারি বালিকা উচ্চ বিদ্যালয়", address: "মতিঝিল, ঢাকা-১০০০।" },
+            { min: 550401, max: 551900, center: "টি অ্যান্ড টি কলেজ", address: "মতিঝিল, ঢাকা-১০০০।" },
+            { min: 551901, max: 554200, center: "ঢাকা পলিটেকনিক ইনস্টিটিউট", address: "শহীদ তাজউদ্দীন আহমদ সরণি, তেজগাঁও শিল্প এলাকা, ঢাকা-১২০৮।" },
+            { min: 554201, max: 556000, center: "বিটিসিএল আইডিয়াল স্কুল (সাবেক টি অ্যান্ড টি উচ্চ বিদ্যালয়)", address: "মগবাজার, ঢাকা-১২১৭" },
+            { min: 556001, max: 558300, center: "সিদ্ধেশ্বরী বালিকা উচ্চ বিদ্যালয়", address: "৩০, নিউ বেইলি রোড, রমনা, ঢাকা-১২১৭" },
+            { min: 558301, max: 559900, center: "সিদ্ধেশ্বরী বালক উচ্চ মাধ্যমিক বিদ্যালয় (স্কুল অ্যান্ড কলেজ)", address: "৭৭, সিদ্ধেশ্বরী, রমনা, ঢাকা-১২১৭" },
+            { min: 559901, max: 562600, center: "বনানী বিদ্যানিকেতন স্কুল অ্যান্ড কলেজ", address: "রোড নং-২৩/এ, বনানী মডেল টাউন, ঢাকা-১২১৩।" },
+            { min: 562601, max: 564600, center: "বনানী মডেল স্কুল", address: "প্লট নং-১৩, রোড নং-৫, ব্লক-এফ, বনানী, ঢাকা-১২১৩।" },
+            { min: 564601, max: 566600, center: "মহাখালী মডেল হাই স্কুল", address: "ওয়‍্যারলেস গেট, মহাখালী, ঢাকা-১২১২।" },
+            { min: 566601, max: 569000, center: "তেজগাঁও সরকারি উচ্চ বিদ্যালয়", address: "৪২, পূর্ব তেজতুরী বাজার, ফার্মগেট, তেজগাঁও, ঢাকা-১২১৫।" },
+            { min: 569001, max: 570400, center: "তেজগাঁও সরকারি বালিকা উচ্চ বিদ্যালয়", address: "৮০. কাজী নজরুল ইসলাম অ্যাভিনিউ, ফার্মগেট, ঢাকা-১২১৫।" },
+            { min: 570401, max: 571400, center: "তেজগাঁও মহিলা কলেজ", address: "৭৬, পূর্ব তেজতুরী বাজার, ফার্মগেট, তেজগাঁও, ঢাকা-১২১৫।" },
+            { min: 571401, max: 573600, center: "তেজগাঁও মডেল হাই স্কুল", address: "তেজকুনিপাড়া, তেজগাঁও, ঢাকা-১২১৫" },
+            { min: 573601, max: 575200, center: "নাজনীন স্কুল অ্যান্ড কলেজ", address: "পূর্ব রাজাবাজার, ফার্মগেট, শের-ই-বাংলা নগর, ঢাকা-১২১৫।" },
+            { min: 575201, max: 578000, center: "শের-ইবাংলা -নগর সরকারি বালিকা উচ্চ বিদ্যালয়", address: "আগারগাঁও, শের-ই-বাংলা নগর, ঢাকা-১২০৭" },
+            { min: 578001, max: 580200, center: "শের-বাংলা ই-নগর সরকারি বালক উচ্চ বিদ্যালয়", address: "আগারগাঁও, শের-ই-বাংলা নগর, ঢাকা-১২০৭" },
+            { min: 580201, max: 582000, center: "সরকারি রূপনগর মডেল স্কুল অ্যান্ড কলেজ", address: "রোড নং-১৬, রূপনগর আবাসিক এলাকা, মিরপুর, ঢাকা-১২১৬।" },
+            { min: 582001, max: 584500, center: "মিরপুর বাংলা স্কুল অ্যান্ড কলেজ (বালক শাখা)", address: "সেকশন-১১, পল্লবী, মিরপুর, ঢাকা-১২১৬" },
+            { min: 584501, max: 585800, center: "মিরপুর বাংলা স্কুল অ্যান্ড কলেজ (বালিকা শাখা)", address: "সেকশন-৬, পল্লবী, মিরপুর, ঢাকা-১২১৬" },
+            { min: 585801, max: 588800, center: "মিরপুর গার্লস আইডিয়াল ল্যাবরেটরি ইনস্টিটিউট", address: "মিরপুর-১০, ঢাকা-১২১৬" },
+            { min: 588801, max: 591800, center: "মিরপুর গার্লস আইডিয়াল কলেজ", address: "মিরপুর-১০, ঢাকা-১২১৬" },
+            { min: 591801, max: 592900, center: "মিরপুর সরকারি উচ্চ বিদ্যালয়", address: "মিরপুর-১, ঢাকা-১২১৬" },
+            { min: 592901, max: 596900, center: "মিরপুর কলেজ", address: "সেকশন-২, মিরপুর, ঢাকা-১২১৬" },
+            { min: 596901, max: 599100, center: "সরকারি মোহাম্মদপুর মডেল স্কুল অ্যান্ড কলেজ", address: "গজনবী রোড, কলেজ গেট, মোহাম্মদপুর, ঢাকা-১২০৭।" },
+            { min: 599101, max: 601600, center: "মোহাম্মদপুর কেন্দ্রীয় কলেজ", address: "বাড়ি নং-৩১২/৩, নূরজাহান রোড, মোহাম্মদপুর, ঢাকা-১২০৭।" },
+            { min: 601601, max: 604100, center: "মোহাম্মদপুর উচ্চ বালিকা বিদ্যালয়", address: "নূরজাহান রোড, মোহাম্মদপুর, ঢাকা-১২০৭।" },
+            { min: 604101, max: 605100, center: "আলহাজ মকবুল হোসেন কলেজ", address: "মোহাম্মদপুর, ঢাকা-১২০৭।" },
+            { min: 605101, max: 607400, center: "লালমাটিয়া গার্লস হাই স্কুল অ্যান্ড কলেজ", address: "৯/১৫, ব্লক-ডি, লালমাটিয়া, মোহাম্মদপুর, ঢাকা-১২০৭।" },
+            { min: 607401, max: 609400, center: "ধানমন্ডি সরকারি বালক উচ্চ বিদ্যালয়", address: "মিরপুর রোড, ঢাকা-১২০৭।" },
+            { min: 609401, max: 610900, center: "লেক সার্কাস গার্লস হাই স্কুল", address: "১৮, উত্তর ধানমন্ডি, পশ্চিম পান্থপথ, লেক সার্কাস, কলাবাগান, ঢাকা-১২০৫।" },
+            { min: 610901, max: 612700, center: "নিউ মডেল ডিগ্রি কলেজ", address: "রাসেল স্কয়ার, শুক্রাবাদ, ধানমন্ডি, মিরপুর রোড, ঢাকা-১২০৭।" },
+            { min: 612701, max: 614100, center: "নিউ মডেল বহুমুখী উচ্চ বিদ্যালয়", address: "শুক্রাবাদ (রাসেল স্কয়ার), ধানমন্ডি, মিরপুর রোড, ঢাকা-১২০৭।" },
+            { min: 614101, max: 615300, center: "ইউনিভার্সিটি উইমেন্স ফেডারেশন কলেজ", address: "বাড়ি নং-১৬ এবং ১৬/১ (নতুন-১৩), রোড নং-৬, ধানমন্ডি আবাসিক এলাকা, ঢাকা-১২০৫।" },
+            { min: 615301, max: 617300, center: "গবর্নমেন্ট ল্যাবরেটরি হাই স্কুল", address: "মিরপুর রোড, নিউ মার্কেট, ঢাকা-১২০৫।" },
+            { min: 617301, max: 619700, center: "আইডিয়াল কলেজ", address: "৬৫, সেন্ট্রাল রোড, ধানমন্ডি, ঢাকা-১২০৫" },
+            { min: 619701, max: 622200, center: "লালবাগ সরকারি মডেল স্কুল অ্যান্ড কলেজ", address: "৪৩/২, রাজ নারায়ণ ধর রোড, কেল্লার মোড়, লালবাগ, ঢাকা-১২১১।" },
+            { min: 622201, max: 623900, center: "সরকারি মাদ্রাসা-ই-আলিয়া", address: "১/২, এতিমখানা রোড, বকশীবাজার, ঢাকা-১২১১" },
+            { min: 623901, max: 624600, center: "রায়হান স্কুল অ্যান্ড কলেজ", address: "৩৭/৬-এ, আজিমপুর, ঢাকা-১২০৫" },
+            { min: 624601, max: 625700, center: "ওয়েস্ট এন্ড হাই স্কুল", address: "আজিমপুর, ঢাকা-১২০৫।" },
+            { min: 625701, max: 627500, center: "অগ্রণী স্কুল অ্যান্ড কলেজ", address: "আজিমপুর সরকারি কলোনি (উত্তর), আজিমপুর, ঢাকা-১২০৫।" },
+            { min: 627501, max: 631200, center: "গভর্নমেন্ট কলেজ অব অ্যাপ্লাইড হিউম্যান সায়েন্স", address: "আজিমপুর, ঢাকা-১২০৫।" },
+            { min: 631201, max: 631950, center: "নীলক্ষেত উচ্চ বিদ্যালয়", address: "ঢাকা বিশ্ববিদ্যালয় ক্যাম্পাস, শাহবাগ, ঢাকা-১০০০" },
+            { min: 631951, max: 634750, center: "ইঞ্জিনিয়ারিং ইউনিভার্সিটি স্কুল অ্যান্ড কলেজ", address: "বুয়েট ক্যাম্পাস, ঢাকা-১০০০।" },
+            { min: 634751, max: 636506, center: "উদয়ন উচ্চ মাধ্যমিক বিদ্যালয়", address: "৩/৩, ফুলার রোড, ঢাকা বিশ্ববিদ্যালয় ক্যাম্পাস, ঢাকা-১০০০।" }
+        ];
+
+        // বাংলা সংখ্যা ইংরেজিতে রূপান্তরের ফাংশন
+        function convertToEnglishDigit(bnNum) {
+            const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            const en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            let res = "";
+            for (let i = 0; i < bnNum.length; i++) {
+                let index = bn.indexOf(bnNum[i]);
+                res += index !== -1 ? en[index] : bnNum[i];
+            }
+            return parseInt(res, 10);
+        }
+
+        // কেন্দ্র খোঁজার মূল ফাংশন
+        function searchCenter() {
+            let input = document.getElementById("roll").value.trim();
+            let resultBox = document.getElementById("result-box");
+
+            if (input === "" || isNaN(convertToEnglishDigit(input))) {
+                resultBox.style.display = "block";
+                resultBox.className = "error";
+                resultBox.innerHTML = "অনুগ্রহ করে সঠিক ৬ ডিজিটের রোল নম্বরটি লিখুন!";
+                return;
+            }
+
+            let rollNumber = convertToEnglishDigit(input);
+            let foundCenter = null;
+
+            for (let i = 0; i < seatPlan.length; i++) {
+                if (rollNumber >= seatPlan[i].min && rollNumber <= seatPlan[i].max) {
+                    foundCenter = seatPlan[i];
+                    break;
+                }
+            }
+
+            if (foundCenter) {
+                resultBox.style.display = "block";
+                resultBox.className = "success";
+                
+                // গুগল ম্যাপের লিঙ্ক তৈরি
+                let mapQuery = encodeURIComponent(foundCenter.center + ", " + foundCenter.address);
+                let mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+                resultBox.innerHTML = `
+                    <div style="color:#555; margin-bottom: 5px;">রোল নম্বর: <b>${input}</b></div>
+                    <div class="center-name">🏫 ${foundCenter.center}</div>
+                    <div class="center-address">📍 ঠিকানা: ${foundCenter.address}</div>
+                    
+                    <div class="action-btns">
+                        <a href="${mapLink}" target="_blank" class="btn-map">🗺️ ম্যাপে দেখুন</a>
+                        <button onclick="window.print()" class="btn-print">🖨️ প্রিন্ট করুন</button>
+                    </div>
+                `;
+            } else {
+                resultBox.style.display = "block";
+                resultBox.className = "error";
+                resultBox.innerHTML = "দুঃখিত! এই রোল নম্বরের কোনো কেন্দ্র পাওয়া যায়নি।";
+            }
+        }
+        
+    </script>
+</body>
+</html>
